@@ -134,7 +134,7 @@ class FixedNED:
 
     def to_llh(self, x: float, y: float, z: float) -> tuple[float, float, float]:
         """
-        Compute longitude, latitude, and height coordinates (WGS-84) from local
+        Compute latitude, longitude, and height coordinates (WGS-84) from local
         Cartesian coordinates in the fixed NED frame.
 
         Parameters
