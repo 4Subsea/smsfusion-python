@@ -120,9 +120,9 @@ class FixedNED:
         radius_polar = 6_356_752.314245  # polar radius (WGS-84)
 
         radius_ratio_squared = (radius_polar / radius_eq) ** 2
-        denom = np.cos(
-            self._lat_ref * (np.pi / 180.0)
-        ) ** 2 + radius_ratio_squared * np.sin(self._lat_ref * (np.pi / 180.0))
+        cos_lat = np.cos(self._lat_ref * (np.pi / 180.0))
+        sin_lat = np.sin(self._lat_ref * (np.pi / 180.0))
+        denom = cos_lat**2 + radius_ratio_squared * sin_lat**2
 
         self._Rn = radius_eq / np.sqrt(denom)  # radius prime vertical
         self._Rm = self._Rn * radius_ratio_squared / denom  # radius meridian
