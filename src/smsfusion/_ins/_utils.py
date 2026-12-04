@@ -107,8 +107,8 @@ class FixedNED:
         Reference latitude coordinate in decimal degrees.
     lon_ref: float
         Reference longitude coordinate in decimal degrees.
-    height_ref: ref
-        Reference height coordinate in decimal degrees.
+    height_ref: float
+        Reference height coordinate in meters.
     """
 
     def __init__(self, lat_ref: float, lon_ref: float, height_ref: float) -> None:
