@@ -137,3 +137,35 @@ class Test_FixedNed:
         assert lat_ == lat
         assert lon_ == lon
         assert height_ == height
+
+    @pytest.mark.parametrize(
+        "lat_ref, meters_per_deg_lat, meters_per_deg_lon",
+        [
+            (45.0, 111_131.8, 78_846.8),
+            (60.0, 111_412.3, 55_800.0),
+        ],
+    )
+    def test_to_xyz_mid_latitude(self, lat_ref, meters_per_deg_lat, meters_per_deg_lon):
+        # Reference values from closed-form WGS-84 meridian/prime-vertical radii.
+        # Guards against errors in the radii that vanish at the equator and poles.
+        ned = _utils.FixedNED(lat_ref, 10.0, 0.0)
+
+        x, y, z = ned.to_xyz(lat_ref + 1.0, 11.0, 0.0)
+        assert x == pytest.approx(meters_per_deg_lat, abs=0.5)
+        assert y == pytest.approx(meters_per_deg_lon, abs=0.5)
+        assert z == 0.0
+
+    @pytest.mark.parametrize(
+        "lat_ref, meters_per_deg_lat, meters_per_deg_lon",
+        [
+            (45.0, 111_131.8, 78_846.8),
+            (60.0, 111_412.3, 55_800.0),
+        ],
+    )
+    def test_to_llh_mid_latitude(self, lat_ref, meters_per_deg_lat, meters_per_deg_lon):
+        ned = _utils.FixedNED(lat_ref, 10.0, 0.0)
+
+        lat, lon, h = ned.to_llh(meters_per_deg_lat, meters_per_deg_lon, 0.0)
+        assert lat == pytest.approx(lat_ref + 1.0, abs=1e-5)
+        assert lon == pytest.approx(11.0, abs=1e-5)
+        assert h == 0.0
