@@ -55,7 +55,7 @@ def gravity(lat: float | None = None, degrees: bool = True) -> float:
 
     The WGS-84 formula is given by::
 
-        g = g_e * (1 - k * sin(lat)^2) / sqrt(1 - e^2 * sin(lat)^2)
+        g = g_e * (1 + k * sin(lat)^2) / sqrt(1 - e^2 * sin(lat)^2)
 
     where, ::
 
