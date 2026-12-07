@@ -55,7 +55,7 @@ def gravity(lat: float | None = None, degrees: bool = True) -> float:
 
     The WGS-84 formula is given by::
 
-        g = g_e * (1 - k * sin(lat)^2) / sqrt(1 - e^2 * sin(lat)^2)
+        g = g_e * (1 + k * sin(lat)^2) / sqrt(1 - e^2 * sin(lat)^2)
 
     where, ::
 
@@ -107,8 +107,13 @@ class FixedNED:
         Reference latitude coordinate in decimal degrees.
     lon_ref: float
         Reference longitude coordinate in decimal degrees.
-    height_ref: ref
-        Reference height coordinate in decimal degrees.
+    height_ref: float
+        Reference height coordinate in meters.
+
+    References
+    ----------
+    .. [1] Fossen, T.I., "Handbook of Marine Craft Hydrodynamics and Motion Control",
+    2nd Edition, equation 2.111, 2.112, John Wiley & Sons, 2021.
     """
 
     def __init__(self, lat_ref: float, lon_ref: float, height_ref: float) -> None:
@@ -116,25 +121,23 @@ class FixedNED:
         self._lon_ref = lon_ref
         self._height_ref = height_ref
 
-        radius_eq = 6_378_137  # equatorial radius (WGS-84)
-        radius_polar = 6_356_752.314245  # polar radius (WGS-84)
+        r_eq = 6_378_137  # equatorial radius (WGS-84)
+        r_polar = 6_356_752.314245  # polar radius (WGS-84)
+        e_squared = 1 - (r_polar / r_eq) ** 2  # first eccentricity squared (WGS-84)
 
-        radius_ratio_squared = (radius_polar / radius_eq) ** 2
-        denom = np.cos(
-            self._lat_ref * (np.pi / 180.0)
-        ) ** 2 + radius_ratio_squared * np.sin(self._lat_ref * (np.pi / 180.0))
+        sin_lat = np.sin(self._lat_ref * (np.pi / 180.0))
+        cos_lat = np.cos(self._lat_ref * (np.pi / 180.0))
+        denom = 1 - e_squared * sin_lat**2
 
-        self._Rn = radius_eq / np.sqrt(denom)  # radius prime vertical
-        self._Rm = self._Rn * radius_ratio_squared / denom  # radius meridian
+        self._Rn = r_eq / np.sqrt(denom)  # radius prime vertical, Fossen
+        self._Rm = self._Rn * (1 - e_squared) / denom  # radius meridian, Fossen
 
         self._Rm_h = self._Rm + height_ref
-        self._Rn_h_cos = (self._Rn + height_ref) * np.cos(
-            self._lat_ref * (np.pi / 180.0)
-        )
+        self._Rn_h_cos = (self._Rn + height_ref) * cos_lat
 
     def to_llh(self, x: float, y: float, z: float) -> tuple[float, float, float]:
         """
-        Compute longitude, latitude, and height coordinates (WGS-84) from local
+        Compute latitude, longitude, and height coordinates (WGS-84) from local
         Cartesian coordinates in the fixed NED frame.
 
         Parameters
